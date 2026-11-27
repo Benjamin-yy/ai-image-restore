@@ -7,13 +7,16 @@ const MAX_IN = 2048;                         // cap longest input side
 const sessions = {};
 let srcImg = null, resultURL = null, busy = false;
 
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+const ortOK = typeof ort !== 'undefined';
+if (ortOK) {
+  ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+}
 
 const hasWebGPU = !!navigator.gpu;
 const status = (t) => ($('status').textContent = t);
 const progress = (p) => ($('bar').firstElementChild.style.width = (p * 100).toFixed(1) + '%');
-status(hasWebGPU ? '已就绪（WebGPU 加速）。请上传图片。' : '已就绪（WebAssembly，速度较慢；用最新版 Chrome/Edge 可开启 WebGPU 加速）。请上传图片。');
+if (!ortOK) status('推理引擎加载失败，请刷新页面重试。'); else status(hasWebGPU ? '已就绪（WebGPU 加速）。请上传图片。' : '已就绪（WebAssembly，速度较慢；用最新版 Chrome/Edge 可开启 WebGPU 加速）。请上传图片。');
 
 async function getSession(mode) {
   if (sessions[mode]) return sessions[mode];
@@ -30,14 +33,16 @@ async function getSession(mode) {
 }
 
 function loadFile(f) {
-  if (!f || !f.type.startsWith('image/')) return;
+  if (!f) return; if (f.type && !f.type.startsWith('image/')) { status('这不是图片文件。'); return; }
   const img = new Image();
+  $('fname').innerHTML = '<small>' + f.name + '</small>';
   img.onload = () => { srcImg = img; $('go').disabled = false; $('dl').disabled = true; status(`已选择：${f.name}（${img.width}×${img.height}）。点击“开始修复”。`); progress(0); };
+  img.onerror = () => status('无法读取这张图片（HEIC 等格式请先转成 JPG）。');
   img.src = URL.createObjectURL(f);
 }
 
 async function run() {
-  if (!srcImg || busy) return; busy = true; $('go').disabled = true; $('dl').disabled = true;
+  if (!srcImg || busy) return; if (!ortOK) { status('推理引擎加载失败，请刷新页面重试。'); return; } busy = true; $('go').disabled = true; $('dl').disabled = true;
   try {
     const mode = $('mode').value, outScale = +$('scale').value;
     const session = await getSession(mode);
@@ -103,8 +108,7 @@ addEventListener('pointermove', (e) => drag && pos(e)); addEventListener('pointe
 addEventListener('resize', () => { $('before').style.width = cmp.clientWidth + 'px'; });
 
 const drop = $('drop');
-drop.onclick = () => $('file').click();
-$('file').onchange = (e) => loadFile(e.target.files[0]);
+$('file').addEventListener('change', (e) => loadFile(e.target.files[0]));
 drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); loadFile(e.dataTransfer.files[0]); };

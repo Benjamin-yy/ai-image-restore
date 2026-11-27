@@ -10,7 +10,7 @@
 main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:28px;margin:0 0 6px}p.sub{color:var(--mut);margin:0 0 22px}
 .card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px}
-#drop{border:2px dashed #3a4050;border-radius:12px;padding:38px;text-align:center;cursor:pointer;color:var(--mut)}
+#drop{display:block;border:2px dashed #3a4050;border-radius:12px;padding:38px;text-align:center;cursor:pointer;color:var(--mut)}
 #drop.over{border-color:var(--acc);color:var(--fg)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px}
 label{color:var(--mut);font-size:14px}select,button{font-size:15px;border-radius:8px;border:1px solid #3a4050;background:#222634;color:var(--fg);padding:8px 12px}
@@ -24,6 +24,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .cmp .line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 6px #000}
 .tag{position:absolute;top:8px;padding:3px 8px;border-radius:6px;background:#000a;font-size:12px}
 small{color:var(--mut)}
+.btn{display:inline-block;font-size:15px;border-radius:8px;padding:8px 14px;cursor:pointer}.btn.pri{background:var(--acc);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -32,8 +33,9 @@ small{color:var(--mut)}
 <p class="sub">上传模糊、有噪点或压缩痕迹的图片，在你的浏览器里本地修复并放大。图片不会上传到任何服务器。</p>
 
 <div class="card">
-  <div id="drop">点击或拖拽图片到这里<br><small>支持 JPG / PNG / WebP</small></div>
-  <input type="file" id="file" accept="image/*" hidden>
+  <label id="drop" for="file">点击这里选择图片，或把图片拖进来<br><small>支持 JPG / PNG / WebP，也可以直接 Ctrl+V 粘贴</small></label>
+  <input type="file" id="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+  <div class="row"><label for="file" class="btn pri">📁 选择图片</label><span id="fname"><small>未选择文件</small></span></div>
   <div class="row">
     <label>模式
       <select id="mode">
@@ -63,7 +65,7 @@ small{color:var(--mut)}
 <p><small>模型：Real-ESRGAN（BSD-3 许可）。推理：ONNX Runtime Web，优先用 WebGPU，不支持时用 WebAssembly。</small></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"></script>
+<script src="ort/ort.all.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
