@@ -114,4 +114,5 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); loadFile(e.dataTransfer.files[0]); };
 addEventListener('paste', (e) => { const f = [...e.clipboardData.files][0]; if (f) loadFile(f); });
 $('go').onclick = run;
+$('sample').onclick = async () => { const b = await (await fetch('sample.jpg')).blob(); loadFile(new File([b], 'sample.jpg', { type: 'image/jpeg' })); };
 $('dl').onclick = () => { const a = document.createElement('a'); a.href = resultURL; a.download = 'restored.png'; a.click(); };

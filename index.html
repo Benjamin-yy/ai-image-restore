@@ -34,8 +34,7 @@ small{color:var(--mut)}
 
 <div class="card">
   <label id="drop" for="file">点击这里选择图片，或把图片拖进来<br><small>支持 JPG / PNG / WebP，也可以直接 Ctrl+V 粘贴</small></label>
-  <input type="file" id="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
-  <div class="row"><label for="file" class="btn pri">📁 选择图片</label><span id="fname"><small>未选择文件</small></span></div>
+  <div class="row"><input type="file" id="file" accept="image/*" style="font-size:15px;color:var(--fg)"><button id="sample">试用示例图</button><span id="fname"></span></div>
   <div class="row">
     <label>模式
       <select id="mode">
