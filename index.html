@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 图像修复</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--fg:#e8eaf0;--mut:#9aa1b2;--acc:#5b8cff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:0 0 6px}p.sub{color:var(--mut);margin:0 0 22px}
+.card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px}
+#drop{border:2px dashed #3a4050;border-radius:12px;padding:38px;text-align:center;cursor:pointer;color:var(--mut)}
+#drop.over{border-color:var(--acc);color:var(--fg)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px}
+label{color:var(--mut);font-size:14px}select,button{font-size:15px;border-radius:8px;border:1px solid #3a4050;background:#222634;color:var(--fg);padding:8px 12px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+#bar{height:8px;background:#262a36;border-radius:4px;overflow:hidden;margin-top:14px}#bar>div{height:100%;width:0;background:var(--acc);transition:width .15s}
+#status{color:var(--mut);font-size:14px;margin-top:8px;min-height:20px}
+.cmp{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#000;user-select:none;touch-action:none}
+.cmp img{display:block;width:100%;height:auto}
+.cmp .before{position:absolute;inset:0;overflow:hidden;width:50%}
+.cmp .before img{width:auto;height:100%;max-width:none}
+.cmp .line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 6px #000}
+.tag{position:absolute;top:8px;padding:3px 8px;border-radius:6px;background:#000a;font-size:12px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>AI 图像修复</h1>
+<p class="sub">上传模糊、有噪点或压缩痕迹的图片，在你的浏览器里本地修复并放大。图片不会上传到任何服务器。</p>
+
+<div class="card">
+  <div id="drop">点击或拖拽图片到这里<br><small>支持 JPG / PNG / WebP</small></div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div class="row">
+    <label>模式
+      <select id="mode">
+        <option value="quality" selected>高质量（Real-ESRGAN x4plus，约 67MB，推荐）</option>
+        <option value="fast">快速（Real-ESRGAN General v3，约 5MB）</option>
+      </select>
+    </label>
+    <label>输出放大
+      <select id="scale"><option value="4">4 倍</option><option value="2" selected>2 倍</option><option value="1">原尺寸（只修复）</option></select>
+    </label>
+    <button class="pri" id="go" disabled>开始修复</button>
+    <button id="dl" disabled>下载结果</button>
+  </div>
+  <div id="bar"><div></div></div>
+  <div id="status">正在准备…</div>
+</div>
+
+<div class="card" id="result" hidden>
+  <div class="cmp" id="cmp">
+    <img id="after" alt="修复后">
+    <div class="before" id="beforeWrap"><img id="before" alt="原图"></div>
+    <div class="line" id="line"></div>
+    <span class="tag" style="left:8px">原图</span><span class="tag" style="right:8px">修复后</span>
+  </div>
+  <p><small>拖动中间的线对比修复前后。</small></p>
+</div>
+<p><small>模型：Real-ESRGAN（BSD-3 许可）。推理：ONNX Runtime Web，优先用 WebGPU，不支持时用 WebAssembly。</small></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
